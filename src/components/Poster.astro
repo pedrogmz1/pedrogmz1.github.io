@@ -1,0 +1,31 @@
+---
+// Una tarjeta del radar con aspecto de póster. Es un enlace a la página de la idea;
+// con JavaScript, public/js/site.js la abre en el panel lateral sin salir de la portada.
+// El dibujo: los dos posibles socios unidos por una línea discontinua (es una idea, no un acuerdo).
+import type { CollectionEntry } from 'astro:content';
+import { t, sectorLabel, regionLabel, paths, slugOf, type Lang } from '../lib/i18n';
+interface Props { idea: CollectionEntry<'ideas'>; lang: Lang; size?: 'big' | 'wide' | 'small'; n: number; }
+const { idea, lang, size = 'small', n } = Astro.props;
+const d = idea.data;
+const slug = slugOf(idea.id);
+const [a, b] = d.partners;
+const initials = (name: string) => name.replace(/\(.*?\)/g, '').split(/[\s/]+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+const pairLabel = lang === 'es'
+  ? `Alianza posible entre ${a.company}${b ? ` y ${b.company}` : ''}`
+  : `Possible partnership between ${a.company}${b ? ` and ${b.company}` : ''}`;
+---
+<a class:list={['poster card', `poster--${size}`]} data-poster={d.poster} href={`${paths[lang].ideas}${slug}/`} data-idea={slug}>
+  <span class="poster__top">
+    <span class="poster__label">{sectorLabel[lang][d.sector]} · {regionLabel[lang][d.region]}</span>
+    <span class="poster__n" aria-hidden="true">{String(n).padStart(2, '0')}</span>
+  </span>
+  <svg class="poster__pair" viewBox="0 0 120 44" role="img" aria-label={pairLabel}>
+    <line x1="22" y1="22" x2="98" y2="22" class="poster__link" />
+    <circle cx="22" cy="22" r="20" class="poster__disc" />
+    <text x="22" y="22" class="poster__ini">{initials(a.company)}</text>
+    {b && <circle cx="98" cy="22" r="20" class="poster__disc poster__disc--b" />}
+    {b && <text x="98" y="22" class="poster__ini poster__ini--b">{initials(b.company)}</text>}
+  </svg>
+  <span class="poster__title">{d.title}</span>
+  <span class="poster__foot">{d.sources.length} {t[lang].radar.sources} · {d.partners.map((p) => p.company).slice(0, 2).join(' + ')}</span>
+</a>

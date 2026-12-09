@@ -1,0 +1,19 @@
+---
+// Página propia de una idea (la que se comparte). Misma ficha que el panel lateral.
+import type { CollectionEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import IdeaDetail from './IdeaDetail.astro';
+import { t, paths, slugOf, type Lang } from '../lib/i18n';
+interface Props { idea: CollectionEntry<'ideas'>; lang: Lang; }
+const { idea, lang } = Astro.props;
+const other = t[lang].otherLang;
+const slug = slugOf(idea.id);
+---
+<Base lang={lang} alt={`${paths[other].ideas}${slug}/`} title={`${idea.data.title} · Pedro Garrido`} description={idea.data.summary}>
+  <section class="section page" aria-labelledby="page-h">
+    <div class="wrap page__wrap">
+      <p><a class="link" href={`${paths[lang].home}#radar`}>{t[lang].idea.back}</a></p>
+      <div class="page__idea" id="page-h-wrap"><IdeaDetail idea={idea} lang={lang} level={1} /></div>
+    </div>
+  </section>
+</Base>

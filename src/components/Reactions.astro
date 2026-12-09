@@ -1,0 +1,23 @@
+---
+// Tres reacciones rápidas, sin registro. public/js/site.js las guarda en Supabase
+// (una por persona y tipo) y pinta los recuentos. Sin JavaScript no se muestran.
+import { t, type Lang } from '../lib/i18n';
+interface Props { lang: Lang; target: string; }
+const { lang, target } = Astro.props;
+const r = t[lang].react;
+const kinds = [
+  ['interest', r.interest],
+  ['good', r.good],
+  ['disagree', r.disagree],
+] as const;
+---
+<div class="reactions" data-reactions={target} hidden>
+  <p class="t-label muted">{r.label}</p>
+  <div class="reactions__row">
+    {kinds.map(([k, label]) => (
+      <button type="button" class="reaction" data-kind={k} aria-pressed="false">
+        <span>{label}</span><span class="reaction__n" data-count>0</span>
+      </button>
+    ))}
+  </div>
+</div>

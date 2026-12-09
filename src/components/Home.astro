@@ -1,0 +1,235 @@
+---
+// La portada, igual en los dos idiomas. Pantallas (una sección por pantalla, como pide la skill):
+// 1 hero · 2 radar (5 pósters) · 3-4 proceso (momento pinned-chapters) · 5 artículos · 6 sobre mí · 7 cierre y pie.
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Poster from './Poster.astro';
+import IdeaDetail from './IdeaDetail.astro';
+import { t, paths, sectorLabel, regionLabel, fmtDate, slugOf, type Lang } from '../lib/i18n';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const s = t[lang];
+const other = s.otherLang;
+
+// El radar muestra la semana publicada más reciente.
+const ideas = (await getCollection('ideas', (e) => e.id.startsWith(`${lang}/`) && e.data.status === 'published'))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime() || a.data.order - b.data.order);
+const week = ideas[0]?.data.week ?? '';
+const radar = ideas.filter((i) => i.data.week === week).sort((a, b) => a.data.order - b.data.order).slice(0, 5);
+const weekNo = week.split('-W')[1] ?? '';
+const radarDate = radar[0] ? fmtDate(radar[0].data.date, lang, { day: 'numeric', month: 'long' }) : '';
+
+const articles = (await getCollection('articles', (e) => e.id.startsWith(`${lang}/`) && !e.data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const tags = [...new Set(articles.flatMap((a) => a.data.tags))];
+
+const P = lang === 'es'
+  ? {
+      steps: [
+        ['Búsqueda en Exa, cada viernes a las 8:00', 'Una tarea automática pregunta a Exa por lo publicado en los últimos 14 días sobre IA, cloud y fintech en España, Europa y EE. UU.'],
+        ['Cinco borradores de Claude, con sus fuentes', 'Cada borrador dice qué ha pasado, por qué importa y qué empresas podrían aliarse, con al menos dos fuentes enlazadas.'],
+        ['Mi revisión en GitHub antes de publicar', 'Me llegan como una propuesta en GitHub. Corrijo, añado mi opinión, descarto lo flojo y solo entonces sale en la web.'],
+      ],
+      search: 'Búsqueda · últimos 14 días',
+      draft: 'Borrador · idea 1 de 5',
+      pr: 'Radar semana 50 · 5 ideas',
+      approve: 'Publicar',
+    }
+  : {
+      steps: [
+        ['An Exa search, every Friday at 8:00', 'An automatic job asks Exa for what was published in the last 14 days on AI, cloud and fintech in Spain, Europe and the US.'],
+        ['Five Claude drafts, with their sources', 'Each draft says what happened, why it matters and which companies could team up, with at least two linked sources.'],
+        ['My review on GitHub before publishing', 'They reach me as a proposal on GitHub. I correct, add my view, drop the weak ones, and only then they go live.'],
+      ],
+      search: 'Search · last 14 days',
+      draft: 'Draft · idea 1 of 5',
+      pr: 'Radar week 50 · 5 ideas',
+      approve: 'Publish',
+    };
+const first = radar[0]?.data;
+---
+<Base lang={lang} alt={paths[other].home} home moments={['pinned-chapters']}>
+  <div class="nav__item" slot="mega">
+    <a class="nav__link" href="#radar">{s.nav.radar} <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <div class="nav__menu">
+      <div class="wrap grid">
+        <div class="menu-col span-6">
+          <p class="t-label">{s.radar.week} {weekNo} · {radarDate}</p>
+          {radar.map((i) => <a href={`${paths[lang].ideas}${slugOf(i.id)}/`}>{i.data.title}<span>{sectorLabel[lang][i.data.sector]} · {regionLabel[lang][i.data.region]}</span></a>)}
+        </div>
+        <div class="menu-col span-3 start-10">
+          <p class="t-label">{s.nav.articles}</p>
+          {articles.slice(0, 3).map((a) => <a href={`${paths[lang].articles}${slugOf(a.id)}/`}>{a.data.title}<span>{fmtDate(a.data.date, lang)}</span></a>)}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1 · HERO (collage): el texto a la izquierda y el radar de la semana como ventana a la derecha -->
+  <section class="hero hero--collage" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text grid hero__grid">
+      <div class="hero__text span-5">
+        <p class="hero__kicker"><span class="dot" aria-hidden="true"></span>{s.radar.week} {weekNo} · {radar.length} {lang === 'es' ? 'ideas del' : 'ideas,'} {radarDate}</p>
+        <h1 id="hero-h">{s.hero.h1}</h1>
+        <p class="hero__lead">{s.hero.lead}</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="#radar">{s.main}<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+          <a class="btn btn--secondary" href="#articulos">{s.hero.second}</a>
+        </div>
+        <p class="hero__proof">{s.hero.proof}</p>
+      </div>
+      <div class="hero__art span-6 start-7" role="img" aria-label={lang === 'es' ? `El radar de la semana ${weekNo}: ${radar.length} ideas con sus fuentes` : `The week ${weekNo} radar: ${radar.length} ideas with their sources`}>
+        <div class="ly-piece ly-piece--main rw" aria-hidden="true">
+          <div class="rw__bar"><span class="rw__dots"><i></i><i></i><i></i></span><span>{s.nav.radar} · {s.radar.week} {weekNo} · {radarDate}</span></div>
+          <div class="rw__rows">
+            {radar.map((i, n) => (
+              <div class="rw__row">
+                <span class="rw__sw" data-poster={i.data.poster}>{String(n + 1).padStart(2, '0')}</span>
+                <span class="rw__txt"><b>{i.data.title}</b><small>{sectorLabel[lang][i.data.sector]} · {regionLabel[lang][i.data.region]}</small></span>
+                <span class="rw__chip">{i.data.sources.length} {s.radar.sources}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        {first && (
+          <div class="ly-piece ly-piece--note rw-note" aria-hidden="true" data-ly-steps="700">
+            <div class="rw-note__head"><b>{first.partners.map((p) => p.company).join(' + ')}</b><span class="rw__chip rw__chip--on" data-step data-step-at="3">{s.react.good}</span></div>
+            <div class="rw-note__line" data-step><i>1</i><span>{first.sources[0].publisher}</span></div>
+            <div class="rw-note__line" data-step><i>2</i><span>{first.sources[1].publisher}</span></div>
+          </div>
+        )}
+      </div>
+    </div></div>
+  </section>
+
+  <!-- 2 · RADAR: cinco pósters; cada uno abre su ficha en el panel lateral -->
+  <section class="section" id="radar" aria-labelledby="radar-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="radar-h">{s.radar.h2} <span class="muted">{s.radar.muted}</span></h2>
+      </div>
+      <div class="grid posters">
+        {radar.map((i, n) => <Poster idea={i} lang={lang} size={n === 0 ? 'big' : n < 3 ? 'small' : 'wide'} n={n + 1} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- 3-4 · PROCESO: el momento pinned-chapters (dos pantallas); cada paso con su ventana dibujada -->
+  <section class="section" id="proceso" style="--h: 2" data-moment="pinned-chapters" aria-labelledby="proceso-h">
+    <div class="wrap mo-pc__grid">
+      <div class="mo-pc__text">
+        <h2 id="proceso-h">{s.process.h2}</h2>
+        <ol class="mo-pc__steps">
+          <li class="mo-pc__step">
+            <h3>{P.steps[0][0]}</h3><p>{P.steps[0][1]}</p>
+            <figure class="mo-pc__visual pw" role="img" aria-label={P.search}>
+              <div class="pw__bar"><span class="rw__dots"><i></i><i></i><i></i></span><span>{P.search}</span></div>
+              <div class="pw__body">
+                {radar.slice(0, 4).map((i) => (
+                  <div class="pw__res"><b>{i.data.sources[0].title}</b><small>{i.data.sources[0].publisher} · {fmtDate(i.data.sources[0].date, lang)}</small></div>
+                ))}
+              </div>
+            </figure>
+          </li>
+          <li class="mo-pc__step">
+            <h3>{P.steps[1][0]}</h3><p>{P.steps[1][1]}</p>
+            <figure class="mo-pc__visual pw" role="img" aria-label={P.draft}>
+              <div class="pw__bar"><span class="rw__dots"><i></i><i></i><i></i></span><span>{P.draft}</span></div>
+              {first && (
+                <div class="pw__body pw__draft">
+                  <p class="pw__title">{first.title}</p>
+                  <p class="pw__k">{s.idea.why}</p><p class="pw__v">{first.why}</p>
+                  <p class="pw__k">{s.idea.sources}</p>
+                  {first.sources.map((x) => <p class="pw__src">{x.publisher} · {fmtDate(x.date, lang)}</p>)}
+                </div>
+              )}
+            </figure>
+          </li>
+          <li class="mo-pc__step">
+            <h3>{P.steps[2][0]}</h3><p>{P.steps[2][1]}</p>
+            <figure class="mo-pc__visual pw" role="img" aria-label={P.pr}>
+              <div class="pw__bar"><span class="rw__dots"><i></i><i></i><i></i></span><span>GitHub · {P.pr}</span></div>
+              <div class="pw__body">
+                {radar.map((i) => (
+                  <div class="pw__file"><span class="pw__plus">+</span><span>{slugOf(i.id)}.md</span><span class="pw__ok">✓</span></div>
+                ))}
+                <div class="pw__merge"><span class="pw__btn">{P.approve}</span></div>
+              </div>
+            </figure>
+          </li>
+        </ol>
+      </div>
+      <div class="mo-pc__visuals frame"></div>
+    </div>
+  </section>
+
+  <!-- 5 · ARTÍCULOS: búsqueda y filtros por etiqueta (public/js/site.js); sin JavaScript se ve la lista entera -->
+  <section class="section" id="articulos" aria-labelledby="articulos-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="articulos-h">{s.archive.h2}</h2>
+        <p>{s.archive.lead}</p>
+      </div>
+      <div class="archive" data-archive>
+        <div class="archive__tools">
+          <div class="field archive__search">
+            <label for="q">{s.archive.search}</label>
+            <input id="q" type="search" autocomplete="off" data-archive-q>
+          </div>
+          <div class="archive__tags" role="group" aria-label={lang === 'es' ? 'Filtrar por tema' : 'Filter by topic'}>
+            <button type="button" class="tag" data-tag="" aria-pressed="true">{s.archive.all}</button>
+            {tags.map((tg) => <button type="button" class="tag" data-tag={tg} aria-pressed="false">{sectorLabel[lang][tg]}</button>)}
+          </div>
+        </div>
+        <ul class="rows archive__list">
+          {articles.map((a) => (
+            <li class="archive__item" data-tags={a.data.tags.join(' ')} data-text={`${a.data.title} ${a.data.dek}`.toLowerCase()}>
+              <a class="archive__link" href={`${paths[lang].articles}${slugOf(a.id)}/`}>
+                <span class="rows__name">{a.data.title}<small>{a.data.dek}</small></span>
+                <span class="rows__value">{fmtDate(a.data.date, lang)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="archive__empty t-small muted" data-archive-empty hidden>{s.archive.empty}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · SOBRE MÍ: hueco para la foto de Pedro (mientras, un póster con sus iniciales) -->
+  <section class="section" id="sobre-mi" aria-labelledby="sobre-mi-h">
+    <div class="wrap grid grid--top">
+      <div class="span-6 about__text">
+        <div class="section-head">
+          <h2 id="sobre-mi-h">{s.about.h2}</h2>
+        </div>
+        <p class="t-lead">{s.about.p1}</p>
+        <p>{s.about.p2}</p>
+        <p><a class="link" href="https://github.com/pedrogmz1">{s.about.github}</a></p>
+      </div>
+      <!-- CLIENT SLOT: la foto de Pedro (public/img/pedro.jpg, 4:5). Hasta que llegue, este póster. -->
+      <div class="span-6 start-7 about__poster" data-poster="cobalt" role="img" aria-label={lang === 'es' ? 'Póster con las iniciales de Pedro Garrido' : 'Poster with Pedro Garrido’s initials'}>
+        <span class="about__initials" aria-hidden="true">PG</span>
+        <span class="poster__label">{lang === 'es' ? 'Alianzas · IA · Cloud · Fintech' : 'Partnerships · AI · Cloud · Fintech'}</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Panel lateral de las ideas: una plantilla por idea; site.js copia la que toca al abrir -->
+  <dialog class="idea-panel" aria-labelledby="idea-panel-title" data-idea-panel>
+    <div class="idea-panel__head">
+      <span class="t-label muted" id="idea-panel-title">{s.nav.radar} · {s.radar.week} {weekNo}</span>
+      <button type="button" class="idea-panel__close" data-idea-close aria-label={s.idea.close}>
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="idea-panel__body" data-idea-body></div>
+  </dialog>
+  {radar.map((i) => (
+    <template data-idea-tpl={slugOf(i.id)}>
+      <IdeaDetail idea={i} lang={lang} />
+      <p class="idea-panel__open"><a class="link" href={`${paths[lang].ideas}${slugOf(i.id)}/`}>{s.idea.open}</a></p>
+    </template>
+  ))}
+</Base>

@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import { paths, type Lang } from '../lib/i18n';
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const es = lang === 'es';
+---
+<Base lang={lang} alt={paths[es ? 'en' : 'es'].privacy} title={es ? 'Privacidad · Pedro Garrido' : 'Privacy · Pedro Garrido'} description={es ? 'Qué datos guarda este blog y para qué.' : 'What data this blog stores and why.'}>
+  <section class="section page" aria-labelledby="page-h">
+    <div class="wrap page__wrap">
+      <article class="prose">
+        <h1 id="page-h">{es ? 'Privacidad' : 'Privacy'}</h1>
+        {es ? (
+          <>
+            <p>Este blog no usa cookies, ni analítica, ni publicidad, y no pide registrarse.</p>
+            <h2>Reacciones</h2>
+            <p>Cuando pulsas una reacción ("Me interesa", "Buena alianza", "Discrepo"), tu navegador guarda un identificador aleatorio y lo envía junto a la reacción a una base de datos en Supabase (Unión Europea). Sirve solo para que cada persona cuente una vez. No incluye tu nombre, tu email ni tu dirección IP.</p>
+            <p>Puedes borrar ese identificador limpiando los datos de este sitio en tu navegador.</p>
+            <h2>Preferencias</h2>
+            <p>El modo claro u oscuro que eliges se guarda en tu navegador y no sale de él.</p>
+            <h2>Fuentes tipográficas</h2>
+            <p>Las tipografías se cargan desde Google Fonts, que recibe tu dirección IP al descargarlas.</p>
+          </>
+        ) : (
+          <>
+            <p>This blog uses no cookies, analytics or ads, and asks no one to sign up.</p>
+            <h2>Reactions</h2>
+            <p>When you press a reaction ("Interested", "Good match", "I disagree"), your browser stores a random identifier and sends it with the reaction to a Supabase database (European Union). It only makes sure each person counts once. It holds no name, email or IP address.</p>
+            <p>You can delete that identifier by clearing this site's data in your browser.</p>
+            <h2>Preferences</h2>
+            <p>The light or dark mode you choose is stored in your browser and never leaves it.</p>
+            <h2>Fonts</h2>
+            <p>Fonts load from Google Fonts, which receives your IP address when it serves them.</p>
+          </>
+        )}
+      </article>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+shots/
+.taste-skill/
+supabase/.temp/
+supabase/.branches/
+.env
+.env.*
+.DS_Store

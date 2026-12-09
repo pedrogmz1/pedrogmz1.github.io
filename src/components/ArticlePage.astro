@@ -1,0 +1,28 @@
+---
+// Página de un artículo.
+import type { CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Reactions from './Reactions.astro';
+import { t, paths, sectorLabel, fmtDate, slugOf, type Lang } from '../lib/i18n';
+interface Props { article: CollectionEntry<'articles'>; lang: Lang; }
+const { article, lang } = Astro.props;
+const s = t[lang];
+const other = s.otherLang;
+const d = article.data;
+const { Content } = await render(article);
+---
+<Base lang={lang} alt={`${paths[other].articles}${d.pair}/`} title={`${d.title} · Pedro Garrido`} description={d.dek}>
+  <section class="section page" aria-labelledby="page-h">
+    <div class="wrap page__wrap">
+      <p><a class="link" href={`${paths[lang].home}#articulos`}>{s.article.back}</a></p>
+      <article class="prose">
+        <p class="t-label muted">{d.tags.map((tg) => sectorLabel[lang][tg]).join(' · ')} · {fmtDate(d.date, lang, { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+        <h1 id="page-h">{d.title}</h1>
+        <p class="t-lead">{d.dek}</p>
+        <Content />
+        <Reactions lang={lang} target={`article:${slugOf(article.id)}`} />
+      </article>
+    </div>
+  </section>
+</Base>

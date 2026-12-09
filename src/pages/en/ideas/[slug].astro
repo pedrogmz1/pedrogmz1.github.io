@@ -1,0 +1,11 @@
+---
+import { getCollection } from 'astro:content';
+import IdeaPage from '../../../components/IdeaPage.astro';
+import { slugOf } from '../../../lib/i18n';
+export async function getStaticPaths() {
+  const ideas = await getCollection('ideas', (e) => e.id.startsWith('en/') && e.data.status === 'published');
+  return ideas.map((idea) => ({ params: { slug: slugOf(idea.id) }, props: { idea } }));
+}
+const { idea } = Astro.props;
+---
+<IdeaPage idea={idea} lang="en" />

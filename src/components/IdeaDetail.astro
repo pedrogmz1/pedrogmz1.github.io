@@ -1,0 +1,55 @@
+---
+// La ficha completa de una idea: la usan el panel lateral de la portada y la página propia de la idea.
+import type { CollectionEntry } from 'astro:content';
+import { t, sectorLabel, regionLabel, fmtDate, paths, type Lang } from '../lib/i18n';
+import Reactions from './Reactions.astro';
+
+interface Props { idea: CollectionEntry<'ideas'>; lang: Lang; level?: 2 | 1; }
+const { idea, lang, level = 2 } = Astro.props;
+const s = t[lang];
+const d = idea.data;
+const H = level === 1 ? 'h1' : 'h2';
+const target = `idea:${idea.id.split('/').slice(1).join('/')}`;
+---
+<article class="idea" data-poster={d.poster}>
+  <p class="idea__meta t-label">{sectorLabel[lang][d.sector]} · {regionLabel[lang][d.region]} · {fmtDate(d.date, lang)}</p>
+  <H class="idea__title">{d.title}</H>
+  <section class="idea__block">
+    <h3>{s.idea.what}</h3>
+    <p>{d.summary}</p>
+  </section>
+  <section class="idea__block">
+    <h3>{s.idea.why}</h3>
+    <p>{d.why}</p>
+  </section>
+  <section class="idea__block">
+    <h3>{s.idea.partners}</h3>
+    <ul class="idea__partners">
+      {d.partners.map((p) => (
+        <li>
+          {p.url ? <a class="link" href={p.url}>{p.company}</a> : <span class="idea__company">{p.company}</span>}
+          <span>{p.role}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+  {d.take && (
+    <section class="idea__block idea__take">
+      <h3>{s.idea.take}</h3>
+      <p>{d.take}</p>
+    </section>
+  )}
+  <section class="idea__block">
+    <h3>{s.idea.sources}</h3>
+    <ol class="idea__sources">
+      {d.sources.map((src) => (
+        <li>
+          <a class="link" href={src.url} rel="noopener">{src.title}</a>
+          <span class="t-small muted">{src.publisher} · {fmtDate(src.date, lang)}</span>
+        </li>
+      ))}
+    </ol>
+  </section>
+  {d.article && <p><a class="link" href={`${paths[lang].articles}${d.article}/`}>{s.idea.read}</a></p>}
+  <Reactions lang={lang} target={target} />
+</article>
