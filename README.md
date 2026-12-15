@@ -61,12 +61,35 @@ Para escribir o cambiar algo, pídeselo a Claude: edita los archivos de `src/con
   Es pública a propósito: solo permite llamar a las dos funciones de las reacciones. Las claves
   secretas nunca van en este repositorio. La contraseña de la base de datos está en el Llavero del Mac
   de Pedro (`supabase-blog-db-password`).
-- **Radar automático (fase 2):** necesitará `ANTHROPIC_API_KEY` y `EXA_API_KEY` como *secrets* del
-  repositorio (Settings → Secrets and variables → Actions), que crea Pedro en sus cuentas.
+- **Radar automático:** necesita `ANTHROPIC_API_KEY` y `EXA_API_KEY` como *secrets* del repositorio
+  (Settings → Secrets and variables → Actions). Además, en Settings → Actions → General, la casilla
+  "Allow GitHub Actions to create and approve pull requests" tiene que estar marcada.
+
+## El radar del viernes
+
+`.github/workflows/radar.yml` se lanza cada viernes y trabaja a las 8:00 de Madrid
+(`scripts/radar.mjs`):
+
+1. Busca con Exa noticias de los últimos 14 días sobre IA, cloud y fintech (España, Europa, EE. UU.,
+   en inglés y en español), sin repetir fuentes ya usadas.
+2. Claude Opus 5.5 elige 5 novedades y redacta cada idea en español e inglés, con salida estructurada.
+   El script comprueba que cada idea cite al menos dos fuentes de medios distintos de la lista (los
+   enlaces salen de Exa, nunca del modelo), que haya IA, cloud y fintech, y que no haya guiones largos.
+   Si algo falla, pide una corrección una vez; si sigue fallando, no abre nada.
+3. Compila la web con las ideas nuevas y abre un Pull Request "Radar NN · 5 ideas para revisar",
+   con Pedro como revisor (GitHub le avisa por email).
+4. Pedro revisa con Claude: corrige, añade `take`, borra las ideas flojas y aprueba (merge). La web se
+   publica sola.
+
+Para lanzarlo a mano: pestaña Actions → "Radar del viernes" → Run workflow (puedes poner otra fecha
+o forzarlo aunque la semana ya tenga ideas). En local, sin claves: `node scripts/radar.mjs --dry-run --out /tmp/radar`.
+
+## El mapa de alianzas
+
+`src/components/AllianceMap.astro` dibuja todas las ideas publicadas: cada empresa es un nodo y cada
+idea, una línea discontinua del color de su sector que abre la ficha. Las posiciones se calculan al
+compilar (`src/lib/graph.ts`). En el móvil se muestra como lista.
 
 ## Pendiente
-
-- Fase 2: la tarea del viernes (GitHub Actions + Exa + Claude) que abre un Pull Request con 5 borradores.
-- Fase 2: el mapa de alianzas.
 - La foto de Pedro para "Sobre mí" (`public/img/pedro.jpg`, 4:5); hasta entonces, un póster con sus iniciales.
 - Revisar o sustituir los cuatro artículos de ejemplo y añadir tu opinión (`take`) a las ideas de la semana 50.

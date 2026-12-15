@@ -1,0 +1,76 @@
+# Radar del viernes: cada viernes a las 8:00 de Madrid genera 5 ideas con Exa y Claude
+# y abre un Pull Request para que Pedro lo revise. Nada se publica hasta que lo aprueba (merge).
+#
+# GitHub usa la hora UTC: 8:00 en Madrid son las 7:00 UTC en invierno y las 6:00 UTC en verano.
+# Se lanza a las dos horas y el script solo trabaja cuando en Madrid son las 8.
+name: Radar del viernes
+
+on:
+  schedule:
+    - cron: '0 6,7 * * 5'
+  workflow_dispatch:
+    inputs:
+      date:
+        description: 'Viernes del radar (AAAA-MM-DD). Vacío: el de esta semana.'
+        required: false
+      force:
+        description: 'Generarlo aunque esa semana ya tenga ideas'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: radar
+  cancel-in-progress: false
+
+jobs:
+  radar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      - name: Buscar novedades y redactar las ideas
+        id: radar
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          EXA_API_KEY: ${{ secrets.EXA_API_KEY }}
+          EVENT: ${{ github.event_name }}
+          INPUT_DATE: ${{ inputs.date }}
+          INPUT_FORCE: ${{ inputs.force }}
+        run: |
+          ARGS=(--summary "$RUNNER_TEMP/pr.md")
+          if [ "$EVENT" = "schedule" ]; then ARGS+=(--madrid-hour 8); fi
+          if [ -n "$INPUT_DATE" ]; then ARGS+=(--date "$INPUT_DATE"); fi
+          if [ "$INPUT_FORCE" = "true" ]; then ARGS+=(--force); fi
+          node scripts/radar.mjs "${ARGS[@]}"
+
+      - name: Comprobar que la web compila con las ideas nuevas
+        if: steps.radar.outputs.created == 'true'
+        run: npm run build
+
+      - name: Abrir el Pull Request
+        if: steps.radar.outputs.created == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WEEK: ${{ steps.radar.outputs.week }}
+        run: |
+          BRANCH="radar/$WEEK-$(date +%H%M)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git add src/content/ideas
+          git commit -m "Radar $WEEK: 5 ideas para revisar"
+          git push origin "$BRANCH"
+          gh pr create --base main --head "$BRANCH" \
+            --title "Radar ${WEEK#*-W} · 5 ideas para revisar" \
+            --body-file "$RUNNER_TEMP/pr.md" \
+            --reviewer "${{ github.repository_owner }}"

@@ -1,0 +1,54 @@
+---
+// Sección "Mapa de alianzas": todas las ideas publicadas, de todas las semanas.
+// Cada línea discontinua es una idea (una alianza posible, no un acuerdo) y abre su ficha.
+// En el móvil se ve la lista en lugar del dibujo; la lista es también la versión para lectores de pantalla.
+import type { CollectionEntry } from 'astro:content';
+import { buildGraph, initials, W, H } from '../lib/graph';
+import { t, paths, sectorLabel, type Lang } from '../lib/i18n';
+
+interface Props { ideas: CollectionEntry<'ideas'>[]; lang: Lang; }
+const { ideas, lang } = Astro.props;
+const s = t[lang];
+const { nodes, edges, byId } = buildGraph(ideas);
+const sectors = [...new Set(edges.map((e) => e.sector))] as ('ia' | 'cloud' | 'fintech' | 'partnerships')[];
+const companies = nodes.length;
+---
+<section class="section" id="mapa" aria-labelledby="mapa-h">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="mapa-h">{s.map.h2} <span class="muted">{s.map.muted(companies, edges.length)}</span></h2>
+    </div>
+    <div class="amap">
+      <svg class="amap__svg" viewBox={`0 0 ${W} ${H}`} role="group" aria-labelledby="mapa-h">
+        {edges.map((e) => {
+          const a = byId(e.a), b = byId(e.b);
+          return (
+            <a href={`${paths[lang].ideas}${e.slug}/`} data-idea={e.slug} class="amap__edge" data-sector={e.sector} aria-label={`${a.name} + ${b.name}: ${e.title}`}>
+              <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} class="amap__hit" />
+              <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} class="amap__line" />
+            </a>
+          );
+        })}
+        {nodes.map((n) => (
+          <a href={`${paths[lang].ideas}${n.ideas[0]}/`} data-idea={n.ideas[0]} class="amap__node" aria-label={`${n.name}: ${n.ideas.length} ${n.ideas.length === 1 ? s.map.idea : s.map.ideas}`}>
+            <circle cx={n.x} cy={n.y} r="26" class="amap__disc" />
+            <text x={n.x} y={n.y} class="amap__ini">{initials(n.name)}</text>
+            <text x={n.x} y={n.y + 48} class="amap__name">{n.name}</text>
+          </a>
+        ))}
+      </svg>
+      <ul class="amap__legend" aria-hidden="true">
+        {sectors.map((sec) => <li data-sector={sec}><i></i>{sectorLabel[lang][sec]}</li>)}
+        <li class="amap__note">{s.map.note}</li>
+      </ul>
+      <ul class="amap__list">
+        {edges.map((e) => (
+          <li data-sector={e.sector}>
+            <a class="link" href={`${paths[lang].ideas}${e.slug}/`} data-idea={e.slug}>{byId(e.a).name} + {byId(e.b).name}</a>
+            <span class="t-small muted">{sectorLabel[lang][e.sector as 'ia']} · {s.radar.week} {e.week.split('-W')[1]}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>

@@ -80,6 +80,7 @@ const site = Astro.site?.toString().replace(/\/$/, '') ?? '';
     <a class="nav__logo" href={home ? '#top' : paths[lang].home}><span class="mark" data-mark="ring" aria-hidden="true"></span>Pedro Garrido</a>
     <nav class="nav__links" aria-label={lang === 'es' ? 'Principal' : 'Main'}>
       <slot name="mega" />
+      <div class="nav__item"><a class="nav__link" href={href('mapa')}>{s.nav.map}</a></div>
       <div class="nav__item"><a class="nav__link" href={href('proceso')}>{s.nav.process}</a></div>
       <div class="nav__item"><a class="nav__link" href={href('articulos')}>{s.nav.articles}</a></div>
       <div class="nav__item"><a class="nav__link" href={href('sobre-mi')}>{s.nav.about}</a></div>
@@ -118,7 +119,7 @@ const site = Astro.site?.toString().replace(/\/$/, '') ?? '';
           <a class="nav__logo" href={home ? '#top' : paths[lang].home}><span class="mark" data-mark="ring" aria-hidden="true"></span>Pedro Garrido</a>
           <p class="footer__lede">{s.footer.lede}</p>
         </div>
-        <div class="span-2 start-7 footer__col"><h3>{s.footer.blog}</h3><ul><li><a href={href('radar')}>{s.nav.radar}</a></li><li><a href={href('proceso')}>{s.nav.process}</a></li><li><a href={href('articulos')}>{s.nav.articles}</a></li></ul></div>
+        <div class="span-2 start-7 footer__col"><h3>{s.footer.blog}</h3><ul><li><a href={href('radar')}>{s.nav.radar}</a></li><li><a href={href('mapa')}>{s.nav.map}</a></li><li><a href={href('proceso')}>{s.nav.process}</a></li><li><a href={href('articulos')}>{s.nav.articles}</a></li></ul></div>
         <div class="span-2 footer__col"><h3>{s.footer.about}</h3><ul><li><a href={href('sobre-mi')}>{s.about.h2}</a></li><li><a href="https://github.com/pedrogmz1">GitHub</a></li></ul></div>
         <div class="span-2 footer__col"><h3>{s.footer.language}</h3><ul><li><a href={alt} hreflang={other} lang={other}>{s.other}</a></li></ul></div>
       </div>

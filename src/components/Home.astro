@@ -5,6 +5,7 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Poster from './Poster.astro';
 import IdeaDetail from './IdeaDetail.astro';
+import AllianceMap from './AllianceMap.astro';
 import { t, paths, sectorLabel, regionLabel, fmtDate, slugOf, type Lang } from '../lib/i18n';
 
 interface Props { lang: Lang; }
@@ -115,7 +116,10 @@ const first = radar[0]?.data;
     </div>
   </section>
 
-  <!-- 3-4 · PROCESO: el momento pinned-chapters (dos pantallas); cada paso con su ventana dibujada -->
+  <!-- 3 · MAPA de alianzas: todas las ideas publicadas -->
+  <AllianceMap ideas={ideas} lang={lang} />
+
+  <!-- 4-5 · PROCESO: el momento pinned-chapters (dos pantallas); cada paso con su ventana dibujada -->
   <section class="section" id="proceso" style="--h: 2" data-moment="pinned-chapters" aria-labelledby="proceso-h">
     <div class="wrap mo-pc__grid">
       <div class="mo-pc__text">

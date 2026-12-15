@@ -210,3 +210,36 @@ h1.idea__title { font-size: clamp(36px, 2.4vw + 18px, 56px); }
 }
 @media (max-width: 379px) { .nav__actions > .mode-toggle { display: none; } }
 .mode-word { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+
+/* ---------- 3 · Mapa de alianzas */
+#mapa { --sec-ia: #2b44b0; --sec-cloud: #1f7a6a; --sec-fintech: #d4492f; --sec-partnerships: #5c564d; }
+:root[data-mode="dark"] #mapa { --sec-ia: #8ea2ff; --sec-cloud: #6fd0bd; --sec-fintech: #ff8a70; --sec-partnerships: #a49e94; }
+.amap [data-sector="ia"] { --sec: var(--sec-ia); }
+.amap [data-sector="cloud"] { --sec: var(--sec-cloud); }
+.amap [data-sector="fintech"] { --sec: var(--sec-fintech); }
+.amap [data-sector="partnerships"] { --sec: var(--sec-partnerships); }
+.amap { display: grid; gap: var(--s-4); }
+.amap__svg { width: 100%; height: auto; max-height: min(480px, 54svh); display: block; border-radius: var(--r-lg); background: var(--p-surface); overflow: visible; }
+.amap__line { stroke: var(--sec); stroke-width: 2.5; stroke-dasharray: 7 7; fill: none; transition: stroke-width .2s; }
+.amap__hit { stroke: transparent; stroke-width: 22; }
+.amap__edge:hover .amap__line, .amap__edge:focus-visible .amap__line { stroke-width: 5; stroke-dasharray: none; }
+.amap__edge:focus-visible, .amap__node:focus-visible { outline: none; }
+.amap__disc { fill: var(--p-bg); stroke: var(--ink); stroke-width: 1.5; transition: fill .2s; }
+.amap__node:hover .amap__disc, .amap__node:focus-visible .amap__disc { fill: var(--action); stroke: var(--action); }
+.amap__node:focus-visible .amap__disc { stroke-width: 4; stroke: var(--ink); }
+.amap__ini { font: 500 14px/1 var(--font-mono); fill: var(--ink); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.amap__node:hover .amap__ini, .amap__node:focus-visible .amap__ini { fill: var(--action-ink, var(--p-action-ink)); }
+.amap__name { font: 500 15px/1 var(--font-text); fill: var(--ink); text-anchor: middle; pointer-events: none; paint-order: stroke; stroke: var(--p-surface); stroke-width: 5px; stroke-linejoin: round; }
+.amap__legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); font-size: var(--t-small); color: var(--muted); }
+.amap__legend li { display: inline-flex; align-items: center; gap: var(--s-2); }
+.amap__legend i { width: 22px; border-top: 3px dashed var(--sec); }
+.amap__note { margin-left: auto; }
+.amap__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }
+.amap__list li { display: grid; gap: 2px; padding-left: var(--s-4); border-left: 3px solid var(--sec); border-radius: 0; }
+@media (min-width: 640px) {
+  .amap__list { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (max-width: 639px) {
+  .amap__svg, .amap__legend { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .amap__line, .amap__disc { transition: none; } }

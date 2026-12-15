@@ -21,7 +21,7 @@ export const regionLabel = {
 export const t = {
   es: {
     skip: 'Saltar al contenido',
-    nav: { radar: 'Radar', process: 'Proceso', articles: 'Artículos', about: 'Sobre mí' },
+    nav: { radar: 'Radar', map: 'Mapa', process: 'Proceso', articles: 'Artículos', about: 'Sobre mí' },
     main: 'Leer el radar',
     other: 'English',
     otherLang: 'en' as Lang,
@@ -42,6 +42,13 @@ export const t = {
       muted: 'Abre una para ver los socios y las fuentes.',
       sources: 'fuentes',
       week: 'Semana',
+    },
+    map: {
+      h2: 'Mapa de alianzas posibles.',
+      muted: (c: number, e: number) => `${c} empresas, ${e} ideas. Pincha una línea.`,
+      note: 'Línea discontinua: alianza posible, no anunciada',
+      idea: 'idea',
+      ideas: 'ideas',
     },
     process: {
       h2: 'Cómo nace cada idea del radar',
@@ -93,7 +100,7 @@ export const t = {
   },
   en: {
     skip: 'Skip to content',
-    nav: { radar: 'Radar', process: 'Process', articles: 'Articles', about: 'About' },
+    nav: { radar: 'Radar', map: 'Map', process: 'Process', articles: 'Articles', about: 'About' },
     main: 'Read the radar',
     other: 'Español',
     otherLang: 'es' as Lang,
@@ -114,6 +121,13 @@ export const t = {
       muted: 'Open one to see the partners and the sources.',
       sources: 'sources',
       week: 'Week',
+    },
+    map: {
+      h2: 'A map of possible partnerships.',
+      muted: (c: number, e: number) => `${c} companies, ${e} ideas. Click a line.`,
+      note: 'Dashed line: a possible partnership, not an announced one',
+      idea: 'idea',
+      ideas: 'ideas',
     },
     process: {
       h2: 'How each radar idea is made',
