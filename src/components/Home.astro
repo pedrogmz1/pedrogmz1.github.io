@@ -28,8 +28,8 @@ const tags = [...new Set(articles.flatMap((a) => a.data.tags))];
 const P = lang === 'es'
   ? {
       steps: [
-        ['Búsqueda en Exa, cada viernes a las 8:00', 'Una tarea automática pregunta a Exa por lo publicado en los últimos 14 días sobre IA, cloud y fintech en España, Europa y EE. UU.'],
-        ['Cinco borradores de Claude, con sus fuentes', 'Cada borrador dice qué ha pasado, por qué importa y qué empresas podrían aliarse, con al menos dos fuentes enlazadas.'],
+        ['Lectura diaria de 14 medios', 'Una tarea automática lee cada día los feeds de medios como TechCrunch, Sifted, Finextra o Expansión, y guarda lo publicado sobre IA, cloud y fintech.'],
+        ['Cinco borradores de Gemini, cada viernes a las 8:00', 'Cada borrador dice qué ha pasado, por qué importa y qué empresas podrían aliarse, con al menos dos fuentes de medios distintos.'],
         ['Mi revisión en GitHub antes de publicar', 'Me llegan como una propuesta en GitHub. Corrijo, añado mi opinión, descarto lo flojo y solo entonces sale en la web.'],
       ],
       search: 'Búsqueda · últimos 14 días',
@@ -39,8 +39,8 @@ const P = lang === 'es'
     }
   : {
       steps: [
-        ['An Exa search, every Friday at 8:00', 'An automatic job asks Exa for what was published in the last 14 days on AI, cloud and fintech in Spain, Europe and the US.'],
-        ['Five Claude drafts, with their sources', 'Each draft says what happened, why it matters and which companies could team up, with at least two linked sources.'],
+        ['A daily read of 14 outlets', 'An automatic job reads the feeds of outlets such as TechCrunch, Sifted, Finextra and Expansión every day, and keeps what they publish on AI, cloud and fintech.'],
+        ['Five Gemini drafts, every Friday at 8:00', 'Each draft says what happened, why it matters and which companies could team up, with at least two sources from different outlets.'],
         ['My review on GitHub before publishing', 'They reach me as a proposal on GitHub. I correct, add my view, drop the weak ones, and only then they go live.'],
       ],
       search: 'Search · last 14 days',

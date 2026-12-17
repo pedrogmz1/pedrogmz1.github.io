@@ -1,13 +1,16 @@
-# Radar del viernes: cada viernes a las 8:00 de Madrid genera 5 ideas con Exa y Claude
-# y abre un Pull Request para que Pedro lo revise. Nada se publica hasta que lo aprueba (merge).
+# Radar del viernes.
+# - Cada día lee los feeds RSS de los medios y guarda las noticias en la caché de GitHub (gratis, sin IA),
+#   porque muchos feeds solo traen los artículos de los últimos días.
+# - Los viernes a las 8:00 de Madrid, Gemini redacta 5 ideas con las noticias de los últimos 14 días
+#   y se abre un Pull Request para que Pedro lo revise. Nada se publica hasta que lo aprueba (merge).
 #
 # GitHub usa la hora UTC: 8:00 en Madrid son las 7:00 UTC en invierno y las 6:00 UTC en verano.
-# Se lanza a las dos horas y el script solo trabaja cuando en Madrid son las 8.
+# Se lanza a las dos horas y el script solo redacta cuando en Madrid es viernes a las 8.
 name: Radar del viernes
 
 on:
   schedule:
-    - cron: '0 6,7 * * 5'
+    - cron: '0 6,7 * * *'
   workflow_dispatch:
     inputs:
       date:
@@ -38,17 +41,34 @@ jobs:
           cache: npm
       - run: npm ci
 
-      - name: Buscar novedades y redactar las ideas
+      - name: Recuperar las noticias guardadas
+        uses: actions/cache/restore@v6
+        with:
+          path: .radar-cache
+          key: radar-items-${{ github.run_id }}
+          restore-keys: radar-items-
+
+      - name: Leer los feeds de hoy
+        run: node scripts/radar.mjs collect
+
+      - name: Guardar las noticias
+        uses: actions/cache/save@v6
+        with:
+          path: .radar-cache
+          key: radar-items-${{ github.run_id }}
+
+      - name: Redactar las ideas (viernes a las 8:00, o a mano)
         id: radar
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           EXA_API_KEY: ${{ secrets.EXA_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           EVENT: ${{ github.event_name }}
           INPUT_DATE: ${{ inputs.date }}
           INPUT_FORCE: ${{ inputs.force }}
         run: |
-          ARGS=(--summary "$RUNNER_TEMP/pr.md")
-          if [ "$EVENT" = "schedule" ]; then ARGS+=(--madrid-hour 8); fi
+          ARGS=(draft --summary "$RUNNER_TEMP/pr.md")
+          if [ "$EVENT" = "schedule" ]; then ARGS+=(--friday-at 8); fi
           if [ -n "$INPUT_DATE" ]; then ARGS+=(--date "$INPUT_DATE"); fi
           if [ "$INPUT_FORCE" = "true" ]; then ARGS+=(--force); fi
           node scripts/radar.mjs "${ARGS[@]}"
@@ -62,15 +82,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           WEEK: ${{ steps.radar.outputs.week }}
+          IDEAS: ${{ steps.radar.outputs.ideas }}
         run: |
           BRANCH="radar/$WEEK-$(date +%H%M)"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$BRANCH"
           git add src/content/ideas
-          git commit -m "Radar $WEEK: 5 ideas para revisar"
+          git commit -m "Radar $WEEK: $IDEAS ideas para revisar"
           git push origin "$BRANCH"
           gh pr create --base main --head "$BRANCH" \
-            --title "Radar ${WEEK#*-W} · 5 ideas para revisar" \
+            --title "Radar ${WEEK#*-W} · $IDEAS ideas para revisar" \
             --body-file "$RUNNER_TEMP/pr.md" \
             --reviewer "${{ github.repository_owner }}"
