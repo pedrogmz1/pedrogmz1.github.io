@@ -11,7 +11,7 @@
 //   node scripts/radar.mjs collect
 //   node scripts/radar.mjs draft                     radar del viernes de esta semana (hora de Madrid)
 //   node scripts/radar.mjs draft --date 2026-12-18   radar de otro viernes
-//   node scripts/radar.mjs draft --friday-at 8       no hace nada si en Madrid no es viernes a las 8
+//   node scripts/radar.mjs draft --friday-at 8       solo los viernes desde las 8 de Madrid (aunque GitHub se retrase)
 //   node scripts/radar.mjs draft --force             aunque esa semana ya tenga ideas
 //   node scripts/radar.mjs draft --dry-run --out /tmp/radar   sin clave: ideas de prueba, escribe en --out
 //   --summary <archivo>                              escribe ahí el texto del Pull Request
@@ -22,6 +22,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
+import { execFileSync } from 'node:child_process';
 import { XMLParser } from 'fast-xml-parser';
 import { z } from 'zod';
 
@@ -203,8 +204,9 @@ async function exaSearch(since, until) {
 }
 
 // ---------- 2 · ¿toca hacer el radar?
-if (args['friday-at'] && !(now.weekday === 'Fri' && now.hour === Number(args['friday-at']))) {
-  console.log(`En Madrid es ${now.weekday} a las ${now.hour}:00; el radar se hace los viernes a las ${args['friday-at']}:00.`);
+// GitHub puede lanzar la tarea con retraso: vale cualquier hora del viernes desde la indicada.
+if (args['friday-at'] && !(now.weekday === 'Fri' && now.hour >= Number(args['friday-at']))) {
+  console.log(`En Madrid es ${now.weekday} a las ${now.hour}:00; el radar se hace los viernes desde las ${args['friday-at']}:00.`);
   process.exit(0);
 }
 const contentDir = args.out ? path.resolve(args.out) : path.join(ROOT, 'src/content/ideas');
@@ -226,6 +228,13 @@ const existing = readIdeas();
 if (!args.force && !args['dry-run'] && existing.some((i) => i.week === week)) {
   console.log(`La semana ${week} ya tiene ideas. Usa --force para generarla otra vez.`);
   process.exit(0);
+}
+// Si ya hay una rama radar/<semana>-* en GitHub (un Pull Request sin aprobar), no se repite.
+if (!args.force && !args['dry-run']) {
+  try {
+    const heads = execFileSync('git', ['ls-remote', '--heads', 'origin', `radar/${week}-*`], { cwd: ROOT, encoding: 'utf8' });
+    if (heads.trim()) { console.log(`Ya hay un radar de la semana ${week} esperando revisión. No hago otro.`); process.exit(0); }
+  } catch { /* sin acceso a GitHub (en local): seguimos */ }
 }
 const usedUrls = new Set(existing.flatMap((i) => i.urls));
 const usedSlugs = new Set(existing.map((i) => i.slug));
